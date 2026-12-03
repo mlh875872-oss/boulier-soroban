@@ -47,6 +47,8 @@ td,th{border:1px solid #d9c9a8;padding:8px 2px}
 .rod.act{background:rgba(255,200,0,.55);box-shadow:inset 0 0 0 3px #e0a800}
 .opbar{position:sticky;top:0;z-index:20;background:#fff;border-radius:0 0 16px 16px;box-shadow:0 4px 10px rgba(0,0,0,.18);padding:6px 8px;margin:0 -4px}
 .opbar .q{font-size:42px;margin:0}
+.ex{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.ex2{display:flex;direction:ltr;justify-content:center;gap:.35em}
 .cols{display:flex;direction:ltr;gap:6px;justify-content:center;margin:4px 0}
 .col{flex:1;max-width:120px;border-radius:12px;background:#eee;color:#777;text-align:center;padding:4px 2px;border:3px solid transparent}
 .col b{display:block;font-size:34px;line-height:1.1}
@@ -225,6 +227,13 @@ function hintFor(q){
 }
 
 
+function ltr(t){
+  t = String(t);
+  t = t.replace(/(\d+(?: [+−=] ?\d+)+)/g, '<span class="ex">$1</span>');
+  t = t.replace(/([+−]\d+(?: [+−]\d+)+)/g, '<span class="ex">$1</span>');
+  return t;
+}
+function exprHtml(a,op,b){ return '<div class="q ex2"><span>'+a+'</span><span>'+(op==='+'?'+':'−')+'</span><span>'+b+'</span></div>'; }
 /* ---------- move planner (which bead to tap, with which finger) ---------- */
 var COLN=['الآحاد','العشرات','المئات','الآلاف','عشرات الآلاف','مئات الآلاف','الملايين'];
 function mkSim(v,n){ var d=[]; for (var p=0;p<n;p++) d.push(dgt(v,p)); return {d:d,n:n,taps:[],note:''}; }
@@ -394,7 +403,7 @@ function dayView(i){
   clearTimers();
   var d = DAYS[i];
   var h = '<div class="top"><button class="btn sec small" id="back">رجوع ›</button><b>اليوم '+(i+1)+'</b></div>';
-  h += '<h2>'+d.t+'</h2><div class="card lesson">'+d.lesson+'</div><h2>التمارين</h2>';
+  h += '<h2>'+d.t+'</h2><div class="card lesson">'+ltr(d.lesson)+'</div><h2>التمارين</h2>';
   d.drills.forEach(function(dr,k){
     var best = store[dr.id];
     h += '<button class="btn '+(best!==undefined && best>=Math.ceil((dr.count||10)*0.7)?'green':'')+'" data-k="'+k+'">'+dr.label+(best!==undefined?'  (أفضل: '+best+'/'+(dr.count||10)+')':'')+'</button>';
@@ -471,7 +480,7 @@ function drill(di, k){
     } else if (q.type==='flash'){
       h += '<div class="stage" id="st">انظر جيدا… سيختفي بعد 3 ثوان</div>';
     } else {
-      h += '<div class="opbar" id="opbar"><div class="q">'+q.a+' '+(q.op==='+'?'+':'−')+' '+q.b+'</div><div class="cols" id="cols"></div><div class="nowv" id="nowv"></div><div class="say" id="say"></div></div><div class="stage" id="st"></div>';
+      h += '<div class="opbar" id="opbar">'+exprHtml(q.a,q.op,q.b)+'<div class="cols" id="cols"></div><div class="nowv" id="nowv"></div><div class="say" id="say"></div></div><div class="stage" id="st"></div>';
     }
     h += '<div class="val" id="v"'+((q.type==='read'||q.type==='flash'||q.type==='op')?' style="display:none"':'')+'></div><div id="aba" style="position:relative"></div><div class="fb" id="fb"></div>';
     if (q.type==='read' || q.type==='flash'){
@@ -559,8 +568,8 @@ function drill(di, k){
         if (dev){ gn.textContent = '✘ هذه الحركة ليست من الخطوات. اضغط «↩ تراجع».'; return; }
         if (idx >= plan.length){ gn.textContent = ''; return; }
         var t = plan[idx];
-        gn.textContent = (idx+1)+'/'+plan.length+'  '+t.text;
-        for (var k=idx;k<plan.length;k++){ var li = document.createElement('li'); li.textContent = plan[k].text.replace(/^[^:]*: /,function(m){return m;}); if (k===idx) li.className = 'cur'; gl.appendChild(li); }
+        gn.innerHTML = ltr((idx+1)+'/'+plan.length+'  '+t.text);
+        for (var k=idx;k<plan.length;k++){ var li = document.createElement('li'); li.innerHTML = ltr(plan[k].text); if (k===idx) li.className = 'cur'; gl.appendChild(li); }
         aba.hl(nr-1-t.p, t.key, !guideOn);
       }
       function refresh(x){
