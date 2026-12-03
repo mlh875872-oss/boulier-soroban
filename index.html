@@ -43,6 +43,14 @@ td,th{border:1px solid #d9c9a8;padding:6px}
 .bead.h{background:linear-gradient(#ffe9a0,#f0c040 55%,#c99a1a)}
 .bead.on{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.35)}
 .ro .bead{cursor:default}
+.bead.next{outline:5px solid #2e8b57;outline-offset:1px;animation:pl .7s infinite alternate}
+@keyframes pl{from{box-shadow:0 0 0 0 rgba(46,139,87,.9)}to{box-shadow:0 0 0 12px rgba(46,139,87,0)}}
+.guide{background:#e8f6ee;border:2px solid #2e8b57;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:18px}
+.guide .gn{font-weight:800;font-size:19px;color:#14532d}
+.guide details{margin-top:4px;font-size:16px}
+.guide ol{margin:4px 0;padding-inline-start:22px}
+.guide li.cur{font-weight:800}
+.guide .hw{font-size:15px;color:#3b2a14}
 .dig{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:18px;font-weight:800;color:#4a2f12;z-index:3}
 .hide{position:absolute;inset:0;background:#c98f3d;color:#fff;font-size:60px;display:flex;align-items:center;justify-content:center;z-index:5}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr;margin:8px 0}
@@ -122,6 +130,13 @@ function Abacus(host, n, opts){
     set: setValue,
     tap: tapBead,
     digits: function(on){ showDigits = on; render(); },
+    hl: function(i,key){
+      var old = inner.querySelector('.next'); if (old) old.classList.remove('next');
+      if (i===null || i===undefined) return;
+      var el = key==='h' ? rods[i].hb : rods[i].eb[key-1];
+      if (el) el.classList.add('next');
+    },
+    nrods: n,
     el: inner
   };
 }
@@ -191,6 +206,63 @@ function hintFor(q){
     cur = sign==='+' ? cur + d*Math.pow(10,p) : cur - d*Math.pow(10,p);
   }
   return out.join(' · ');
+}
+
+
+/* ---------- move planner (which bead to tap, with which finger) ---------- */
+var COLN=['الآحاد','العشرات','المئات','الآلاف','عشرات الآلاف','مئات الآلاف','الملايين'];
+function mkSim(v,n){ var d=[]; for (var p=0;p<n;p++) d.push(dgt(v,p)); return {d:d,n:n,taps:[],note:''}; }
+function simVal(sim){ var x=0; for (var p=sim.n-1;p>=0;p--) x=x*10+sim.d[p]; return x; }
+function emit(sim,p,key,text,delta){
+  if (p>=sim.n) return;
+  sim.d[p]+=delta;
+  if (sim.note){ text='('+sim.note+') '+text; sim.note=''; }
+  sim.taps.push({p:p,key:key,text:COLN[p]+': '+text,after:simVal(sim)});
+}
+function pRaise(sim,p,n){ var e=sim.d[p]%5; emit(sim,p,e+n,'ارفع '+(n===1?'خرزة سفلية واحدة':n+' خرزات سفلية')+' نحو العارضة بالإبهام (+'+n+')',n); }
+function pLower(sim,p,n){ var e=sim.d[p]%5; emit(sim,p,e-n+1,'أنزل '+(n===1?'خرزة سفلية واحدة':n+' خرزات سفلية')+' بعيدا عن العارضة بالسبابة (−'+n+')',-n); }
+function pHDown(sim,p){ emit(sim,p,'h','أنزل الخرزة العلوية نحو العارضة بالسبابة (+5)',5); }
+function pHUp(sim,p){ emit(sim,p,'h','ارفع الخرزة العلوية بعيدا عن العارضة بالسبابة (−5)',-5); }
+function addDigit(sim,p,d){
+  if (p>=sim.n) return;
+  var x=sim.d[p];
+  if (x+d<=9){
+    if (d>=5){ pHDown(sim,p); if (d>5) pRaise(sim,p,d-5); }
+    else if (x%5+d<=4) pRaise(sim,p,d);
+    else { sim.note='صديق الخمسة: +5 −'+(5-d); pHDown(sim,p); pLower(sim,p,5-d); }
+  } else {
+    sim.note='صديق العشرة: أضف 1 في العمود الأيسر ثم −'+(10-d)+' هنا';
+    addDigit(sim,p+1,1); subDigit(sim,p,10-d);
+  }
+}
+function subDigit(sim,p,d){
+  if (p>=sim.n) return;
+  var x=sim.d[p];
+  if (x>=d){
+    if (d>=5){ pHUp(sim,p); if (d>5) pLower(sim,p,d-5); }
+    else if (x%5>=d) pLower(sim,p,d);
+    else { sim.note='طرح بصديق الخمسة: −5 +'+(5-d); pHUp(sim,p); pRaise(sim,p,5-d); }
+  } else {
+    sim.note='استلاف: اطرح 1 من العمود الأيسر ثم +'+(10-d)+' هنا';
+    subDigit(sim,p+1,1); addDigit(sim,p,10-d);
+  }
+}
+function planSet(cur,target,n){
+  var sim=mkSim(cur,n);
+  for (var p=n-1;p>=0;p--){
+    var c=sim.d[p], t=dgt(target,p);
+    if (c===t) continue;
+    var ch=c>=5, th=t>=5;
+    if (ch&&!th) pHUp(sim,p); else if (!ch&&th) pHDown(sim,p);
+    var ce=sim.d[p]%5, te=t%5;
+    if (te>ce) pRaise(sim,p,te-ce); else if (te<ce) pLower(sim,p,ce-te);
+  }
+  return sim.taps;
+}
+function planOp(a,op,b,n){
+  var sim=mkSim(a,n), len=String(b).length;
+  for (var p=len-1;p>=0;p--){ var d=dgt(b,p); if (!d) continue; if (op==='+') addDigit(sim,p,d); else subDigit(sim,p,d); }
+  return sim.taps;
 }
 
 /* ---------- curriculum ---------- */
@@ -376,9 +448,9 @@ function drill(di, k){
     var h = top();
     var interactive = q.type==='set' || q.type==='op';
     if (q.type==='set'){
-      h += '<div class="q">'+q.ans+'</div><div class="stage">اضبط هذا الرقم على السوروبان</div>';
+      h += '<div class="q">'+q.ans+'</div><div class="stage" id="st">اضبط هذا الرقم على السوروبان</div>';
     } else if (q.type==='read'){
-      h += '<div class="stage">ما هو الرقم الذي يظهر؟</div>';
+      h += '<div class="stage">ما هو الرقم؟ <span class="hw">اقرأ من اليسار: العلوية = 5 + كل سفلية تلمس العارضة = 1</span></div>';
     } else if (q.type==='flash'){
       h += '<div class="stage" id="st">انظر جيدا… سيختفي بعد 3 ثوان</div>';
     } else {
@@ -390,9 +462,10 @@ function drill(di, k){
       [1,2,3,4,5,6,7,8,9,'⌫',0,'✘'].forEach(function(x){ h += '<button data-p="'+x+'">'+x+'</button>'; });
       h += '</div>';
     } else {
-      h += '<div class="row"><button class="btn sec" id="rs">إعادة</button>'+(q.type==='op'?'<button class="btn sec" id="hint">تلميح</button>':'')+'<button class="btn" id="ck">تحقق</button></div>'+
-           '<div class="row"><button class="btn sec" id="skip">تخطَّ</button></div>'+
-           '<label class="tg"><input type="checkbox" id="sd" '+(showVal?'checked':'')+'> أظهر رقم كل عمود</label>';
+      h += '<div class="guide" id="guide"><div class="gn" id="gn"></div><details id="gd"><summary>كل الخطوات المتبقية</summary><ol id="gl"></ol></details></div>'+
+           '<div class="row"><button class="btn sec" id="rs">إعادة</button><button class="btn sec" id="undo">↩ تراجع</button><button class="btn sec" id="skip">تخطَّ</button></div>'+
+           '<label class="tg"><input type="checkbox" id="sd" '+(showVal?'checked':'')+'> أظهر رقم كل عمود</label>'+
+           '<label class="tg"><input type="checkbox" id="sg" '+(store._guide===false?'':'checked')+'> إرشاد الحركات (الخرزة التالية)</label>';
     }
     app.innerHTML = h;
     document.getElementById('back').onclick = function(){ clearTimers(); dayView(di); };
@@ -427,40 +500,57 @@ function drill(di, k){
     } else {
       var aba = Abacus(abaHost, rods, {showDigits: showVal, onChange: onChange, vh:0.36});
       currentAba = aba;
+      v.parentNode.insertBefore(document.getElementById('guide'), v);
+      var nr = aba.nrods, hist = [0], opPlan = null, guideOn = store._guide !== false;
       v.textContent = '0';
-      var target = function(){ return q.type==='set' ? q.ans : (stage===0 ? q.a : q.ans); };
-      if (q.type==='op') setStage();
       function setStage(){
         var st = document.getElementById('st');
-        st.textContent = stage===0 ? 'الخطوة 1: ضع الرقم '+q.a : 'الخطوة 2: '+(q.op==='+'?'أضف ':'اطرح ')+q.b;
+        if (q.type==='op') st.textContent = stage===0 ? 'الخطوة 1: ضع الرقم '+q.a : 'الخطوة 2: '+(q.op==='+'?'أضف ':'اطرح ')+q.b;
       }
-      function onChange(x){
+      function showGuide(plan, idx, dev){
+        var g = document.getElementById('guide'), gn = document.getElementById('gn'), gl = document.getElementById('gl');
+        g.style.display = guideOn ? '' : 'none';
+        aba.hl(null);
+        gl.innerHTML = '';
+        if (dev){ gn.textContent = '✘ هذه الحركة ليست من الخطوات. اضغط «↩ تراجع».'; return; }
+        if (idx >= plan.length){ gn.textContent = ''; return; }
+        var t = plan[idx];
+        gn.textContent = (idx+1)+'/'+plan.length+'  '+t.text;
+        for (var k=idx;k<plan.length;k++){ var li = document.createElement('li'); li.textContent = plan[k].text.replace(/^[^:]*: /,function(m){return m;}); if (k===idx) li.className = 'cur'; gl.appendChild(li); }
+        if (guideOn) aba.hl(nr-1-t.p, t.key);
+      }
+      function refresh(x){
         v.textContent = x;
-        var f = document.getElementById('fb'); if (f && !locked) f.textContent = '';
+        var fbEl = document.getElementById('fb'); if (!locked && fbEl) fbEl.textContent = '';
         if (locked) return;
-        if (q.type==='op' && stage===0 && x===q.a){ stage = 1; setStage(); fb('✔ جيد. الآن '+(q.op==='+'?'أضف ':'اطرح ')+q.b, true); return; }
-        if (q.type==='set' && x===q.ans) success();
-        if (q.type==='op' && stage===1 && x===q.ans) success();
+        if (q.type==='set'){
+          if (x===q.ans) { success(); return; }
+          var pl = planSet(x,q.ans,nr); showGuide(pl,0,false);
+        } else if (stage===0){
+          if (x===q.a){ stage = 1; setStage(); opPlan = {start:q.a, taps:planOp(q.a,q.op,q.b,nr)}; fb('✔ جيد. الآن '+(q.op==='+'?'أضف ':'اطرح ')+q.b, true); showGuide(opPlan.taps,0,false); return; }
+          showGuide(planSet(x,q.a,nr),0,false);
+        } else {
+          if (x===q.ans){ success(); return; }
+          var vals = [opPlan.start].concat(opPlan.taps.map(function(t){return t.after;}));
+          var j = vals.lastIndexOf(x);
+          if (j<0){ showGuide(opPlan.taps,0,true); fb('✘ حركة غير صحيحة', false); }
+          else showGuide(opPlan.taps,j,false);
+        }
       }
-      document.getElementById('rs').onclick = function(){ if (locked) return; aba.reset(); if (q.type==='op'){ stage = 0; setStage(); } };
+      function onChange(x){ hist.push(x); refresh(x); }
+      setStage(); refresh(0);
+      document.getElementById('rs').onclick = function(){ if (locked) return; attempts++; aba.reset(); hist=[0]; if (q.type==='op'){ stage = 0; setStage(); } refresh(0); var f=document.getElementById('fb'); f.textContent=''; };
+      document.getElementById('undo').onclick = function(){ if (locked || hist.length<2) return; hist.pop(); var pv = hist[hist.length-1]; aba.set(pv); var f=document.getElementById('fb'); f.textContent=''; refresh(pv); };
       document.getElementById('skip').onclick = function(){ if (locked) return; attempts = 9; wrongReveal(); };
       document.getElementById('sd').onchange = function(ev){ showVal = ev.target.checked; store._showVal = showVal; save(); aba.digits(showVal); };
-      if (q.type==='op') document.getElementById('hint').onclick = function(){ fb('💡 '+hintFor(q), true); };
-      document.getElementById('ck').onclick = function(){
-        if (locked) return;
-        var x = aba.value();
-        if (x === target()) { if (q.type==='op' && stage===0){ onChange(x); } else success(); return; }
-        attempts++;
-        if (attempts>=2 && (q.type==='set' || stage===1)) wrongReveal();
-        else fb('✘ غير صحيح. القيمة الحالية '+x+'، المطلوب '+(stage===0&&q.type==='op'?q.a:q.type==='set'?q.ans:'نتيجة العملية')+(q.type==='set'?'':''), false);
-      };
+      document.getElementById('sg').onchange = function(ev){ guideOn = ev.target.checked; store._guide = guideOn; save(); refresh(aba.value()); };
     }
   }
   next();
   window.scrollTo(0,0);
 }
 home();
-window.__soroban = {Abacus:Abacus, genOp:genOp, classesOf:classesOf, hintFor:hintFor, DAYS:DAYS, drill:drill, home:home, dayView:dayView};
+window.__soroban = {planSet:planSet, planOp:planOp, Abacus:Abacus, genOp:genOp, classesOf:classesOf, hintFor:hintFor, DAYS:DAYS, drill:drill, home:home, dayView:dayView};
 </script>
 </body>
 </html>
