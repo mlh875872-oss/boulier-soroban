@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#fbf6ea;color:#2b2118;font-size:18px;line-height:1.6}
-#app{max-width:480px;margin:0 auto;padding:12px 12px 40px}
+#app{max-width:640px;margin:0 auto;padding:12px 12px 40px}
 h1{font-size:24px;margin:8px 0}
 h2{font-size:21px;margin:6px 0}
 .card{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -29,9 +29,9 @@ table{border-collapse:collapse;width:100%;direction:ltr;text-align:center;font-s
 td,th{border:1px solid #d9c9a8;padding:6px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .top .btn{margin:0}
-.q{font-size:38px;font-weight:800;text-align:center;direction:ltr;margin:6px 0}
+.q{font-size:44px;font-weight:800;text-align:center;direction:ltr;margin:6px 0}
 .stage{text-align:center;font-size:19px;color:#6b3d12;min-height:30px;font-weight:700}
-.fb{text-align:center;font-size:20px;font-weight:800;min-height:32px}
+.fb{text-align:center;font-size:20px;font-weight:800;min-height:30px}
 .fb.ok{color:#1d8348}.fb.no{color:#c0392b}
 .val{text-align:center;font-size:30px;font-weight:800;direction:ltr;min-height:42px;color:#4a2f12}
 .aba{direction:ltr;background:#c98f3d;border-radius:12px;padding:8px;margin:8px 0;box-shadow:inset 0 0 0 3px #a8741f}
@@ -43,11 +43,11 @@ td,th{border:1px solid #d9c9a8;padding:6px}
 .bead.h{background:linear-gradient(#ffe9a0,#f0c040 55%,#c99a1a)}
 .bead.on{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.35)}
 .ro .bead{cursor:default}
-.dig{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:18px;font-weight:800;color:#4a2f12;z-index:3}
+.dig{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:18px;font-weight:800;color:#4a2f12;z-index:3}
 .hide{position:absolute;inset:0;background:#c98f3d;color:#fff;font-size:60px;display:flex;align-items:center;justify-content:center;z-index:5}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr;margin:8px 0}
-.pad button{font-size:26px;font-weight:800;padding:12px 0;border-radius:12px;border:0;background:#e9dcc3;font-family:inherit}
-.inp{text-align:center;font-size:34px;font-weight:800;direction:ltr;background:#fff;border:2px solid #d9c9a8;border-radius:12px;min-height:56px;padding:4px}
+.pad button{font-size:30px;font-weight:800;padding:clamp(8px,1.4vh,16px) 0;border-radius:12px;border:0;background:#e9dcc3;font-family:inherit}
+.inp{text-align:center;font-size:40px;font-weight:800;direction:ltr;background:#fff;border:2px solid #d9c9a8;border-radius:12px;min-height:48px;padding:2px}
 .bar2{height:10px;background:#e9dcc3;border-radius:6px;overflow:hidden}
 .bar2 i{display:block;height:100%;background:#2e8b57;width:0}
 .big{font-size:56px;text-align:center}
@@ -65,20 +65,21 @@ function Abacus(host, n, opts){
   opts = opts || {};
   var h = [], e = [];
   for (var i=0;i<n;i++){h.push(0);e.push(0);}
+  var S = Math.max(1, Math.min(1.7, (window.innerHeight*(opts.vh||0.40))/292));
   var showDigits = !!opts.showDigits, interactive = opts.interactive !== false;
   var onChange = opts.onChange || function(){};
   host.innerHTML = '';
   var frame = document.createElement('div'); frame.className = 'aba' + (interactive?'':' ro');
-  var inner = document.createElement('div'); inner.className = 'abain';
-  var bar = document.createElement('div'); bar.className = 'bar'; inner.appendChild(bar);
+  var inner = document.createElement('div'); inner.className = 'abain'; inner.style.height = Math.round(292*S)+'px';
+  var bar = document.createElement('div'); bar.className = 'bar'; bar.style.top = Math.round(80*S)+'px'; bar.style.height = Math.round(9*S)+'px'; inner.appendChild(bar);
   var rods = [], digs = [];
   for (let i=0;i<n;i++){
     var rod = document.createElement('div'); rod.className = 'rod';
-    var hb = document.createElement('div'); hb.className = 'bead h'; hb.dataset.r = i; hb.dataset.k = 'h';
+    var hb = document.createElement('div'); hb.className = 'bead h'; hb.dataset.r = i; hb.dataset.k = 'h'; hb.style.height = Math.round(34*S)+'px';
     rod.appendChild(hb);
     var eb = [];
     for (let k=1;k<=4;k++){
-      var b = document.createElement('div'); b.className = 'bead'; b.dataset.r = i; b.dataset.k = k;
+      var b = document.createElement('div'); b.className = 'bead'; b.dataset.r = i; b.dataset.k = k; b.style.height = Math.round(34*S)+'px';
       rod.appendChild(b); eb.push(b);
     }
     var d = document.createElement('div'); d.className = 'dig'; rod.appendChild(d); digs.push(d);
@@ -89,11 +90,11 @@ function Abacus(host, n, opts){
   function render(){
     for (var i=0;i<n;i++){
       var r = rods[i];
-      r.hb.style.top = (h[i] ? 42 : 4) + 'px';
+      r.hb.style.top = Math.round((h[i] ? 42 : 4)*S) + 'px';
       r.hb.classList.toggle('on', !!h[i]);
       for (var k=1;k<=4;k++){
         var on = k <= e[i];
-        r.eb[k-1].style.top = (92 + (k-1)*35 + (on?0:30)) + 'px';
+        r.eb[k-1].style.top = Math.round((92 + (k-1)*35 + (on?0:30))*S) + 'px';
         r.eb[k-1].classList.toggle('on', on);
       }
       digs[i].textContent = showDigits ? (h[i]*5+e[i]) : '';
@@ -383,10 +384,10 @@ function drill(di, k){
     } else {
       h += '<div class="q">'+q.a+' '+(q.op==='+'?'+':'−')+' '+q.b+'</div><div class="stage" id="st"></div>';
     }
-    h += '<div class="val" id="v"></div><div id="aba" style="position:relative"></div><div class="fb" id="fb"></div>';
+    h += '<div class="val" id="v"'+((q.type==='read'||q.type==='flash')?' style="display:none"':'')+'></div><div id="aba" style="position:relative"></div><div class="fb" id="fb"></div>';
     if (q.type==='read' || q.type==='flash'){
       h += '<div class="inp" id="inp">&nbsp;</div><div class="pad">';
-      [1,2,3,4,5,6,7,8,9,'⌫',0,'✔'].forEach(function(x){ h += '<button data-p="'+x+'">'+x+'</button>'; });
+      [1,2,3,4,5,6,7,8,9,'⌫',0,'✘'].forEach(function(x){ h += '<button data-p="'+x+'">'+x+'</button>'; });
       h += '</div>';
     } else {
       h += '<div class="row"><button class="btn sec" id="rs">إعادة</button>'+(q.type==='op'?'<button class="btn sec" id="hint">تلميح</button>':'')+'<button class="btn" id="ck">تحقق</button></div>'+
@@ -400,7 +401,7 @@ function drill(di, k){
     if (dr.timed){ var tm = document.getElementById('tm'); var upd = function(){ var s = Math.round((Date.now()-t0)/1000); tm.textContent = '⏱ '+Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }; upd(); if (timerId) clearInterval(timerId); timerId = setInterval(upd, 1000); }
     var abaHost = document.getElementById('aba'), v = document.getElementById('v');
     if (q.type==='read' || q.type==='flash'){
-      currentAba = Abacus(abaHost, rods, {interactive:false});
+      currentAba = Abacus(abaHost, rods, {interactive:false, vh:0.24});
       currentAba.set(q.ans);
       if (q.type==='flash'){
         var cover = document.createElement('div'); cover.className = 'hide'; cover.textContent = '؟'; cover.style.display = 'none';
@@ -413,17 +414,18 @@ function drill(di, k){
           if (locked) return;
           var p = b.dataset.p;
           if (p==='⌫') typed = typed.slice(0,-1);
-          else if (p==='✔'){ if (!typed) return; check(+typed); return; }
-          else if (typed.length < 5) typed += p;
+          else if (p==='✘') typed = '';
+          else if (typed.length < String(q.ans).length) typed += p;
           inp.innerHTML = typed || '&nbsp;';
+          if (typed.length === String(q.ans).length){ var tv = +typed; locked = true; setTimeout(function(){ locked = false; check(tv); }, 120); }
         };
       });
       function check(val){
         if (val === q.ans) success();
-        else { attempts++; typed=''; inp.innerHTML='&nbsp;'; if (attempts>=2) wrongReveal(); else fb('✘ غير صحيح، حاول مرة أخرى', false); }
+        else { attempts++; typed=''; inp.innerHTML='&nbsp;'; if (attempts>=2) wrongReveal(); else fb('✘ '+val+' غير صحيح، حاول مرة أخرى', false); }
       }
     } else {
-      var aba = Abacus(abaHost, rods, {showDigits: showVal, onChange: onChange});
+      var aba = Abacus(abaHost, rods, {showDigits: showVal, onChange: onChange, vh:0.36});
       currentAba = aba;
       v.textContent = '0';
       var target = function(){ return q.type==='set' ? q.ans : (stage===0 ? q.a : q.ans); };
