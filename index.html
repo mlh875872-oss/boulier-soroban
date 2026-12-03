@@ -161,6 +161,7 @@ function Abacus(host, n, opts){
 
 /* ---------- question generators ---------- */
 function rnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+function fmtT(s){ return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }
 function dgt(x,p){ return Math.floor(x/Math.pow(10,p))%10; }
 function colClass(x,d,op){ // x: digit on rod, d: digit to add/subtract
   if (op==='+'){
@@ -296,6 +297,7 @@ function readQ(lo,hi){ return function(){ return {type:'read', ans:rnd(lo,hi)}; 
 function flashQ(lo,hi){ return function(){ return {type:'flash', ans:rnd(lo,hi)}; }; }
 function opQ(op,dg,al,need){ return function(){ return genOp(op,dg,al,need); }; }
 function mixQ(dg,al,need){ return function(){ return genMix(dg,al,need); }; }
+function mentalQ(dg,al){ return function(){ var q = genMix(dg,al); q.type = 'mental'; return q; }; }
 var D = ['direct'], DF = ['direct','five'], ALL = ['direct','five','ten'];
 var DAYS = [
  {t:'التعرّف على السوروبان وقراءة الأرقام', rods:3, lesson:
@@ -304,7 +306,8 @@ var DAYS = [
   '<p>الخرزة <b>تُحسب فقط إذا لامست العارضة</b> (الخط الأسود في الوسط). العلوية تنزل نحو العارضة، والسفلية تصعد نحو العارضة. والبعيدة عن العارضة = لا تُحسب.</p>'+
   '<p>كل عمود هو رقم واحد من 0 إلى 9. <b>العمود الأيمن = الآحاد</b>، ثم العشرات، ثم المئات.</p>'+
   '<div class="demo" data-v="273" data-n="3"></div><p style="text-align:center">هنا الرقم <b>273</b>: العمود الأيسر 2، الأوسط 7 (علوية + 2)، الأيمن 3.</p><table><tr><th>0</th><th>1</th><th>4</th><th>5</th><th>6</th><th>9</th></tr><tr><td>لا شيء</td><td>سفلية</td><td>4 سفلية</td><td>العلوية</td><td>علوية + 1</td><td>علوية + 4</td></tr></table>'+
-  '<div class="tip">اضغط على الخرزة لتحريكها. على سوروبانك الحقيقي: الإبهام يرفع السفلية، والسبابة تنزل العلوية وتدفع السفلية.</div>'+
+  '<p><b>قواعد الأصابع الأربع</b> (مهمة جدا): 1) <b>الإبهام</b> يرفع الخرزات السفلية نحو العارضة. 2) <b>السبابة</b> تنزّل الخرزات السفلية بعيدا عن العارضة. 3) <b>السبابة</b> وحدها تحرّك الخرزة العلوية نزولا وصعودا. 4) إذا تحرّكت العلوية والسفلية معا، حرّك <b>الإبهام والسبابة معا في نفس اللحظة</b>.</p>'+
+  '<div class="tip">اجلس مستقيما والسوروبان أمامك مباشرة، و<b>قل كل رقم بصوت عال</b> وأنت تحرّك الخرزات. في التطبيق: اضغط على الخرزة لتحريكها.</div>'+
   '<p>هدف اليوم: ضبط وقراءة الأرقام من 1 إلى 99 بسرعة.</p>',
   drills:[
    {id:'1a', label:'اضبط الرقم (1 إلى 9)', gen:setQ(1,9), rods:3},
@@ -357,21 +360,24 @@ var DAYS = [
  {t:'ثلاث خانات والسرعة', rods:5, lesson:
   '<p>اليوم: عمليات من 3 خانات. العمل <b>من اليسار إلى اليمين</b> دائما، عمودا بعد عمود.</p>'+
   '<p>حافظ على الدقة أولا ثم السرعة. 10 دقائق في الصباح و10 دقائق في المساء أفضل من ساعة واحدة.</p>'+
-  '<div class="tip">اختبار السرعة: 10 أسئلة والوقت يُحسب. حاول أن تنزل بالوقت في كل مرة.</div>',
+  '<div class="tip">اختبار السرعة: الوقت يُحسب لكن <b>الدقة أولا</b>. قارن وقتك بوقتك أنت فقط، لا بأحد آخر.</div>',
   drills:[
    {id:'6a', label:'جمع (3 خانات)', gen:opQ('+',3,ALL), rods:5},
    {id:'6b', label:'طرح (3 خانات)', gen:opQ('-',3,ALL), rods:5},
    {id:'6c', label:'مختلط (3 خانات)', gen:mixQ(3,ALL), rods:5},
-   {id:'6d', label:'اختبار السرعة (مختلط 2 و3 خانات)', gen:function(){return genMix(rnd(2,3),ALL);}, rods:5, timed:true}]},
+   {id:'6d', label:'اختبار السرعة (مختلط 2 و3 خانات)', gen:function(){return genMix(rnd(2,3),ALL);}, rods:5, timed:true},
+   {id:'6e', label:'حساب ذهني (رقمان)', gen:mentalQ(2,DF), rods:4}]},
  {t:'التصوّر الذهني والاختبار النهائي', rods:5, lesson:
   '<p>اليوم هو الأخير: تتعلم أن <b>ترى السوروبان في رأسك</b>.</p>'+
   '<p><b>الومضة</b>: يظهر السوروبان 3 ثوان ثم يختفي. اكتب الرقم الذي رأيته. فكّر في كل عمود: علوية = 5، وعدد السفليات.</p>'+
+  '<p><b>الحساب الذهني</b>: ترى العملية والرقم الأول 3 ثوان، ثم يختفي السوروبان. تخيّل الخرزات تتحرك في رأسك واكتب الناتج. زر «ألقي نظرة» يكشف السوروبان لكن بلا نقطة.</p>'+
   '<p>ثم <b>الاختبار النهائي</b>: 15 سؤالا بالوقت. إذا نجحت بـ 12 فأكثر فأنت أتقنت الأساس.</p>'+
-  '<div class="tip">بعد هذا الأسبوع: كرّر كل يوم 10 دقائق، ثم جرّب التمارين الذهنية بلا سوروبان.</div>',
+  '<div class="tip">بعد هذا الأسبوع: 10 دقائق كل يوم على بوليهك الحقيقي. الإتقان الكامل يحتاج أشهرا من التمرين اليومي القصير، وهذا طبيعي.</div>',
   drills:[
    {id:'7a', label:'ومضة ذهنية (رقمان)', gen:flashQ(10,99), rods:3},
    {id:'7b', label:'ومضة ذهنية (3 خانات)', gen:flashQ(100,999), rods:4},
-   {id:'7c', label:'الاختبار النهائي (15 سؤالا)', gen:function(){return genMix(rnd(2,3),ALL);}, rods:5, timed:true, count:15}]}
+   {id:'7c', label:'الاختبار النهائي (15 سؤالا)', gen:function(){return genMix(rnd(2,3),ALL);}, rods:5, timed:true, count:15},
+   {id:'7d', label:'حساب ذهني (2 و3 خانات)', gen:function(){ var q = genMix(rnd(2,3),ALL); q.type='mental'; return q; }, rods:5}]}
 ];
 
 /* ---------- storage ---------- */
@@ -379,25 +385,38 @@ var store = {};
 try { store = JSON.parse(localStorage.getItem('soroban7')||'{}'); } catch(e){ store = {}; }
 function save(){ try{ localStorage.setItem('soroban7', JSON.stringify(store)); }catch(e){} }
 var showVal = store._showVal === undefined ? true : store._showVal;
+function findDrill(id){ for (var i=0;i<DAYS.length;i++) for (var k=0;k<DAYS[i].drills.length;k++) if (DAYS[i].drills[k].id===id) return DAYS[i].drills[k]; return null; }
+function recordMiss(dr){ if (!dr || dr.id==='_rev') return; store._miss = store._miss||{}; store._miss[dr.id] = (store._miss[dr.id]||0)+1; save(); }
+function missCount(){ var n=0, m=store._miss||{}; for (var k in m) if (m[k]>0 && findDrill(k)) n+=m[k]; return n; }
+var REV = {id:'_rev', label:'مراجعة أخطائي', count:10, rods:5, gen:function(){
+  var ids = Object.keys(store._miss||{}).filter(function(id){ return store._miss[id]>0 && findDrill(id); });
+  if (!ids.length) return {type:'read', ans:rnd(1,9)};
+  var id = ids[rnd(0,ids.length-1)];
+  var q = findDrill(id).gen(); q._src = id; return q;
+}};
 
 /* ---------- views ---------- */
 var app = document.getElementById('app');
 var currentAba = null, timerId = null, flashId = null;
 function clearTimers(){ if (timerId) clearInterval(timerId); if (flashId) clearTimeout(flashId); timerId = flashId = null; }
-function dayDone(i){ return DAYS[i].drills.every(function(d){ return (store[d.id]||0) >= Math.ceil((d.count||10)*0.7); }); }
+function dayDone(i){ return DAYS[i].drills.every(function(d){ return (store[d.id]||0) >= Math.ceil((d.count||10)*0.8); }); }
 function home(){
   clearTimers();
   var h = '<h1>🧮 السوروبان في 7 أيام</h1>';
-  h += '<div class="card">كل يوم: 20 دقيقة. درس قصير ثم تمارين. التصحيح فوري.</div>';
+  h += '<div class="card">درس قصير ثم تمارين، والتصحيح فوري.<br><b>كل يوم نحو 20 دقيقة</b>: ابدأ بمراجعة أخطائك، ثم درس اليوم وتمارينه، واختم بدقيقتين ومضة أو حساب ذهني. التوقف عند النجاح أفضل من الإطالة.</div>';
   for (var i=0;i<DAYS.length;i++){
     var done = dayDone(i);
     h += '<div class="card day'+(done?' done':'')+'" data-d="'+i+'"><div class="n">'+(done?'✓':(i+1))+'</div><div><b>اليوم '+(i+1)+'</b><small>'+DAYS[i].t+'</small></div></div>';
   }
+  var mc = missCount();
+  if (mc>0) h += '<button class="btn sec" id="rev">🧾 مراجعة أخطائي ('+mc+')</button>';
   h += '<button class="btn sec" id="free">تجربة حرة (13 عمودا مثل بوليهك)</button>';
-  h += '<div class="tip">يظهر ✓ على اليوم عندما تنجح في كل تمارينه بنسبة 70% أو أكثر.</div>';
+  h += '<div class="tip">يظهر ✓ على اليوم عندما تنجح في كل تمارينه بنسبة 80% أو أكثر.</div>';
+  h += '<div class="tip">بصراحة: لا أحد يتقن السوروبان في أسبوع واحد، وهذا طبيعي. في 7 أيام ستتقن <b>الأساس كاملا</b>: ضبط الأرقام وقراءتها والجمع والطرح. بعدها، 10 دقائق يوميا على بوليهك الحقيقي هي ما يبني السرعة والحساب الذهني.</div>';
   app.innerHTML = h;
   Array.prototype.forEach.call(app.querySelectorAll('.day'), function(el){ el.onclick = function(){ dayView(+el.dataset.d); }; });
   document.getElementById('free').onclick = freeView;
+  var revB = document.getElementById('rev'); if (revB) revB.onclick = function(){ drill(-1,0); };
 }
 function dayView(i){
   clearTimers();
@@ -406,7 +425,7 @@ function dayView(i){
   h += '<h2>'+d.t+'</h2><div class="card lesson">'+ltr(d.lesson)+'</div><h2>التمارين</h2>';
   d.drills.forEach(function(dr,k){
     var best = store[dr.id];
-    h += '<button class="btn '+(best!==undefined && best>=Math.ceil((dr.count||10)*0.7)?'green':'')+'" data-k="'+k+'">'+dr.label+(best!==undefined?'  (أفضل: '+best+'/'+(dr.count||10)+')':'')+'</button>';
+    h += '<button class="btn '+(best!==undefined && best>=Math.ceil((dr.count||10)*0.8)?'green':'')+'" data-k="'+k+'">'+dr.label+(best!==undefined?'  (أفضل: '+best+'/'+(dr.count||10)+')':'')+(dr.timed && store[dr.id+'_t']!==undefined?'  ⏱'+fmtT(store[dr.id+'_t']):'')+'</button>';
   });
   app.innerHTML = h;
   Array.prototype.forEach.call(app.querySelectorAll('.demo'), function(el){ var a = Abacus(el, +el.dataset.n, {interactive:false, showDigits:true, vh:0.3}); a.set(+el.dataset.v); });
@@ -429,7 +448,8 @@ function freeView(){
 }
 function drill(di, k){
   clearTimers();
-  var d = DAYS[di], dr = d.drills[k], total = dr.count || 10;
+  var d = di>=0 ? DAYS[di] : null, dr = di>=0 ? d.drills[k] : REV, total = dr.count || 10;
+  function goBack(){ clearTimers(); if (di>=0) dayView(di); else home(); }
   var qi = 0, score = 0, attempts = 0, q = null, stage = 0, typed = '', t0 = Date.now(), locked = false;
   function top(){
     return '<div class="top"><button class="btn sec small" id="back">رجوع ›</button><b id="pg" style="font-size:26px"></b><b id="tm" style="font-size:24px"></b></div><div class="bar2"><i id="pbar"></i></div>';
@@ -442,14 +462,17 @@ function drill(di, k){
   function finish(){
     clearTimers();
     var secs = Math.round((Date.now()-t0)/1000);
-    var need = Math.ceil(total*0.7);
+    var need = Math.ceil(total*0.8);
     if (store[dr.id]===undefined || score > store[dr.id]){ store[dr.id] = score; save(); }
+    var bestT = store[dr.id+'_t'];
+    if (dr.timed && score>=need && (bestT===undefined || secs<bestT)){ store[dr.id+'_t'] = secs; bestT = secs; save(); }
     var msg = score>=Math.ceil(total*0.9) ? 'ممتاز! 🌟' : score>=need ? 'جيد جدا، استمر 👍' : 'أعد المحاولة، ستتحسن. اقرأ الدرس مرة أخرى.';
     app.innerHTML = top()+'<div class="card"><div class="big">'+score+' / '+total+'</div><p style="text-align:center;font-size:22px"><b>'+msg+'</b></p>'+
-      (dr.timed ? '<p style="text-align:center">الوقت: '+Math.floor(secs/60)+':'+('0'+(secs%60)).slice(-2)+'</p>' : '')+'</div>'+
-      '<button class="btn" id="again">إعادة التمرين</button><button class="btn sec" id="dv">العودة إلى اليوم '+(di+1)+'</button>';
-    document.getElementById('back').onclick = function(){ dayView(di); };
-    document.getElementById('dv').onclick = function(){ dayView(di); };
+      (dr.timed ? '<p style="text-align:center">الوقت: '+fmtT(secs)+(bestT!==undefined?' · أفضل وقت: '+fmtT(bestT):'')+'</p>' : '')+
+      (di===6 ? '<p style="text-align:center;font-size:19px;color:#6b5a45">تذكّر: الإتقان الحقيقي = 10 دقائق كل يوم بعد هذا الأسبوع.</p>' : '')+'</div>'+
+      '<button class="btn" id="again">إعادة التمرين</button><button class="btn sec" id="dv">'+(di>=0?'العودة إلى اليوم '+(di+1):'العودة إلى الرئيسية')+'</button>';
+    document.getElementById('back').onclick = goBack;
+    document.getElementById('dv').onclick = goBack;
     document.getElementById('again').onclick = function(){ drill(di,k); };
     document.getElementById('pbar').style.width = '100%';
     document.getElementById('pg').textContent = total+'/'+total;
@@ -457,13 +480,14 @@ function drill(di, k){
   function fb(msg, ok){ var f = document.getElementById('fb'); f.textContent = msg; f.className = 'fb '+(ok?'ok':'no'); }
   function success(){
     if (locked) return; locked = true;
-    if (attempts===0) score++;
+    if (attempts===0){ score++; if (q._src){ store._miss[q._src]--; if (store._miss[q._src]<=0) delete store._miss[q._src]; save(); } }
     fb('✔ صحيح!', true);
     qi++;
     setTimeout(next, 700);
   }
   function wrongReveal(){
     fb('الإجابة الصحيحة: '+q.ans+'  (لن تُحسب نقطة)', false);
+    recordMiss(dr);
     qi++; locked = true;
     setTimeout(next, 1800);
   }
@@ -479,14 +503,17 @@ function drill(di, k){
       h += '<div class="stage">ما هو الرقم؟ <span class="hw">العلوية = 5 · كل سفلية = 1</span></div>';
     } else if (q.type==='flash'){
       h += '<div class="stage" id="st">انظر جيدا… سيختفي بعد 3 ثوان</div>';
+    } else if (q.type==='mental'){
+      h += '<div class="opbar">'+exprHtml(q.a,q.op,q.b)+'</div><div class="stage" id="st">احسب في ذهنك! يظهر الرقم الأول 3 ثوان فقط</div>';
     } else {
       h += '<div class="opbar" id="opbar">'+exprHtml(q.a,q.op,q.b)+'<div class="cols" id="cols"></div><div class="nowv" id="nowv"></div><div class="say" id="say"></div></div><div class="stage" id="st"></div>';
     }
-    h += '<div class="val" id="v"'+((q.type==='read'||q.type==='flash'||q.type==='op')?' style="display:none"':'')+'></div><div id="aba" style="position:relative"></div><div class="fb" id="fb"></div>';
-    if (q.type==='read' || q.type==='flash'){
+    h += '<div class="val" id="v"'+((q.type==='read'||q.type==='flash'||q.type==='op'||q.type==='mental')?' style="display:none"':'')+'></div><div id="aba" style="position:relative"></div><div class="fb" id="fb"></div>';
+    if (q.type==='read' || q.type==='flash' || q.type==='mental'){
       h += '<div class="inp" id="inp">&nbsp;</div><div class="pad">';
       [1,2,3,4,5,6,7,8,9,'⌫',0,'✘'].forEach(function(x){ h += '<button data-p="'+x+'">'+x+'</button>'; });
       h += '</div>';
+      if (q.type==='mental') h += '<button class="btn sec" id="peek">👀 ألقي نظرة (بدون نقطة)</button>';
     } else {
       h += '<div class="guide" id="guide"><div class="gn" id="gn"></div><details id="gd"><summary>كل الخطوات المتبقية</summary><ol id="gl"></ol></details></div>'+
            '<div class="row"><button class="btn sec" id="rs">إعادة</button><button class="btn sec" id="undo">↩ تراجع</button><button class="btn sec" id="skip">تخطَّ</button></div>'+
@@ -495,18 +522,19 @@ function drill(di, k){
            '<label class="tg"><input type="checkbox" id="sg" '+(store._guide===false?'':'checked')+'> إرشاد الحركات (الخرزة التالية)</label>';
     }
     app.innerHTML = h;
-    document.getElementById('back').onclick = function(){ clearTimers(); dayView(di); };
+    document.getElementById('back').onclick = goBack;
     document.getElementById('pg').textContent = (qi+1)+'/'+total;
     document.getElementById('pbar').style.width = (qi/total*100)+'%';
     if (dr.timed){ var tm = document.getElementById('tm'); var upd = function(){ var s = Math.round((Date.now()-t0)/1000); tm.textContent = '⏱ '+Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }; upd(); if (timerId) clearInterval(timerId); timerId = setInterval(upd, 1000); }
     var abaHost = document.getElementById('aba'), v = document.getElementById('v');
-    if (q.type==='read' || q.type==='flash'){
+    if (q.type==='read' || q.type==='flash' || q.type==='mental'){
       currentAba = Abacus(abaHost, rods, {interactive:false, vh:0.22, min:0.8});
-      currentAba.set(q.ans);
-      if (q.type==='flash'){
+      currentAba.set(q.type==='mental' ? q.a : q.ans);
+      if (q.type==='flash' || q.type==='mental'){
         var cover = document.createElement('div'); cover.className = 'hide'; cover.textContent = '؟'; cover.style.display = 'none';
         abaHost.appendChild(cover);
-        flashId = setTimeout(function(){ cover.style.display = 'flex'; var st = document.getElementById('st'); if (st) st.textContent = 'اكتب الرقم الذي رأيته'; }, 3000);
+        flashId = setTimeout(function(){ cover.style.display = 'flex'; var st = document.getElementById('st'); if (st) st.textContent = q.type==='mental' ? 'اكتب ناتج العملية' : 'اكتب الرقم الذي رأيته'; }, 3000);
+        if (q.type==='mental') document.getElementById('peek').onclick = function(){ if (locked) return; attempts = 9; cover.style.display = 'none'; fb('انظر، لكن هذا السؤال بلا نقطة', false); };
       }
       var inp = document.getElementById('inp');
       Array.prototype.forEach.call(app.querySelectorAll('[data-p]'), function(b){
