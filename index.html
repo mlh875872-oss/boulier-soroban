@@ -6,34 +6,35 @@
 <title>السوروبان في 7 أيام</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#fbf6ea;color:#2b2118;font-size:18px;line-height:1.6}
-#app{max-width:640px;margin:0 auto;padding:12px 12px 40px}
-h1{font-size:24px;margin:8px 0}
-h2{font-size:21px;margin:6px 0}
-.card{background:#fff;border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:19px;font-weight:700;background:#8a5a2b;color:#fff;margin:8px 0;font-family:inherit}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#fbf6ea;color:#2b2118;font-size:22px;line-height:1.7}
+#app{max-width:700px;margin:0 auto;padding:10px 8px 40px}
+h1{font-size:32px;margin:8px 0}
+h2{font-size:28px;margin:10px 0}
+.card{background:#fff;border-radius:16px;padding:16px 14px;margin:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:20px 12px;font-size:25px;font-weight:700;background:#8a5a2b;color:#fff;margin:12px 0;font-family:inherit}
 .btn.sec{background:#e9dcc3;color:#3b2a14}
 .btn.green{background:#2e8b57}
 .btn.red{background:#c0392b}
-.btn.small{display:inline-block;width:auto;padding:10px 16px;font-size:17px;margin:4px}
+.btn.small{display:inline-block;width:auto;padding:12px 18px;font-size:22px;margin:4px}
 .row{display:flex;gap:8px}
 .row .btn{margin:6px 0}
 .day{display:flex;align-items:center;gap:10px;cursor:pointer}
-.day .n{width:44px;height:44px;border-radius:50%;background:#8a5a2b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;flex:none}
+.day .n{width:60px;height:60px;border-radius:50%;background:#8a5a2b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:30px;flex:none}
+.day b{font-size:26px}
 .day.done .n{background:#2e8b57}
-.day small{display:block;color:#6b5a45;font-size:15px}
-.tip{background:#fff3cd;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:17px}
-.lesson p{margin:8px 0}
+.day small{display:block;color:#6b5a45;font-size:21px;line-height:1.4}
+.tip{background:#fff3cd;border-radius:12px;padding:12px 14px;margin:12px 0;font-size:21px}
+.lesson p{margin:12px 0;font-size:22px}
 .lesson b{color:#8a2b1a}
-table{border-collapse:collapse;width:100%;direction:ltr;text-align:center;font-size:18px}
-td,th{border:1px solid #d9c9a8;padding:6px}
+table{border-collapse:collapse;width:100%;direction:ltr;text-align:center;font-size:20px;table-layout:fixed}
+td,th{border:1px solid #d9c9a8;padding:8px 2px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .top .btn{margin:0}
 .q{font-size:44px;font-weight:800;text-align:center;direction:ltr;margin:6px 0}
-.stage{text-align:center;font-size:19px;color:#6b3d12;min-height:30px;font-weight:700}
-.fb{text-align:center;font-size:20px;font-weight:800;min-height:30px}
+.stage{text-align:center;font-size:23px;color:#6b3d12;min-height:28px;line-height:1.4;font-weight:700}
+.fb{text-align:center;font-size:24px;font-weight:800;min-height:30px}
 .fb.ok{color:#1d8348}.fb.no{color:#c0392b}
-.val{text-align:center;font-size:30px;font-weight:800;direction:ltr;min-height:42px;color:#4a2f12}
+.val{text-align:center;font-size:36px;font-weight:800;direction:ltr;min-height:42px;color:#4a2f12}
 .aba{direction:ltr;background:#c98f3d;border-radius:12px;padding:8px;margin:8px 0;box-shadow:inset 0 0 0 3px #a8741f}
 .abain{display:flex;background:#f3e3bd;border-radius:6px;position:relative;height:292px;overflow:hidden}
 .bar{position:absolute;left:0;right:0;top:80px;height:9px;background:#222;z-index:1}
@@ -45,22 +46,23 @@ td,th{border:1px solid #d9c9a8;padding:6px}
 .ro .bead{cursor:default}
 .bead.next{outline:5px solid #2e8b57;outline-offset:1px;animation:pl .7s infinite alternate}
 @keyframes pl{from{box-shadow:0 0 0 0 rgba(46,139,87,.9)}to{box-shadow:0 0 0 12px rgba(46,139,87,0)}}
-.guide{background:#e8f6ee;border:2px solid #2e8b57;border-radius:12px;padding:8px 10px;margin:6px 0;font-size:18px}
-.guide .gn{font-weight:800;font-size:19px;color:#14532d}
-.guide details{margin-top:4px;font-size:16px}
+.guide{background:#e8f6ee;border:2px solid #2e8b57;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:22px}
+.guide .gn{font-weight:800;font-size:24px;color:#14532d}
+.guide details{margin-top:6px;font-size:20px}
 .guide ol{margin:4px 0;padding-inline-start:22px}
 .guide li.cur{font-weight:800}
-.guide .hw{font-size:15px;color:#3b2a14}
+.guide .hw{font-size:19px;color:#3b2a14}
 .dig{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:18px;font-weight:800;color:#4a2f12;z-index:3}
 .hide{position:absolute;inset:0;background:#c98f3d;color:#fff;font-size:60px;display:flex;align-items:center;justify-content:center;z-index:5}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr;margin:8px 0}
-.pad button{font-size:30px;font-weight:800;padding:clamp(8px,1.4vh,16px) 0;border-radius:12px;border:0;background:#e9dcc3;font-family:inherit}
+.pad button{font-size:32px;font-weight:800;padding:clamp(8px,1.2vh,14px) 0;border-radius:12px;border:0;background:#e9dcc3;font-family:inherit}
 .inp{text-align:center;font-size:40px;font-weight:800;direction:ltr;background:#fff;border:2px solid #d9c9a8;border-radius:12px;min-height:48px;padding:2px}
-.bar2{height:10px;background:#e9dcc3;border-radius:6px;overflow:hidden}
+.bar2{height:12px;background:#e9dcc3;border-radius:6px;overflow:hidden}
 .bar2 i{display:block;height:100%;background:#2e8b57;width:0}
-.big{font-size:56px;text-align:center}
+.big{font-size:72px;text-align:center}
 .check{color:#1d8348;font-weight:800}
-label.tg{display:flex;align-items:center;gap:8px;font-size:17px;margin:6px 0}
+label.tg{display:flex;align-items:center;gap:12px;font-size:22px;margin:10px 0}
+label.tg input{width:28px;height:28px}
 select{font-size:17px;padding:6px;border-radius:8px}
 </style>
 </head>
@@ -73,7 +75,7 @@ function Abacus(host, n, opts){
   opts = opts || {};
   var h = [], e = [];
   for (var i=0;i<n;i++){h.push(0);e.push(0);}
-  var S = Math.max(1, Math.min(1.7, (window.innerHeight*(opts.vh||0.40))/292));
+  var S = Math.max(opts.min||1, Math.min(1.7, (window.innerHeight*(opts.vh||0.40))/292));
   var showDigits = !!opts.showDigits, interactive = opts.interactive !== false;
   var onChange = opts.onChange || function(){};
   host.innerHTML = '';
@@ -278,7 +280,7 @@ var DAYS = [
   '<p>الخرزة العلوية تساوي <b>5</b>. كل خرزة سفلية تساوي <b>1</b>.</p>'+
   '<p>الخرزة <b>تُحسب فقط إذا لامست العارضة</b> (الخط الأسود في الوسط). العلوية تنزل نحو العارضة، والسفلية تصعد نحو العارضة. والبعيدة عن العارضة = لا تُحسب.</p>'+
   '<p>كل عمود هو رقم واحد من 0 إلى 9. <b>العمود الأيمن = الآحاد</b>، ثم العشرات، ثم المئات.</p>'+
-  '<table><tr><th>0</th><th>1</th><th>4</th><th>5</th><th>6</th><th>9</th></tr><tr><td>لا شيء</td><td>سفلية</td><td>4 سفلية</td><td>العلوية</td><td>علوية + 1</td><td>علوية + 4</td></tr></table>'+
+  '<div class="demo" data-v="273" data-n="3"></div><p style="text-align:center">هنا الرقم <b>273</b>: العمود الأيسر 2، الأوسط 7 (علوية + 2)، الأيمن 3.</p><table><tr><th>0</th><th>1</th><th>4</th><th>5</th><th>6</th><th>9</th></tr><tr><td>لا شيء</td><td>سفلية</td><td>4 سفلية</td><td>العلوية</td><td>علوية + 1</td><td>علوية + 4</td></tr></table>'+
   '<div class="tip">اضغط على الخرزة لتحريكها. على سوروبانك الحقيقي: الإبهام يرفع السفلية، والسبابة تنزل العلوية وتدفع السفلية.</div>'+
   '<p>هدف اليوم: ضبط وقراءة الأرقام من 1 إلى 99 بسرعة.</p>',
   drills:[
@@ -363,7 +365,7 @@ function dayDone(i){ return DAYS[i].drills.every(function(d){ return (store[d.id
 function home(){
   clearTimers();
   var h = '<h1>🧮 السوروبان في 7 أيام</h1>';
-  h += '<div class="card">كل يوم: 20 دقيقة تقريبا. الدرس ثم 4 تمارين. التصحيح فوري.</div>';
+  h += '<div class="card">كل يوم: 20 دقيقة. درس قصير ثم تمارين. التصحيح فوري.</div>';
   for (var i=0;i<DAYS.length;i++){
     var done = dayDone(i);
     h += '<div class="card day'+(done?' done':'')+'" data-d="'+i+'"><div class="n">'+(done?'✓':(i+1))+'</div><div><b>اليوم '+(i+1)+'</b><small>'+DAYS[i].t+'</small></div></div>';
@@ -384,6 +386,7 @@ function dayView(i){
     h += '<button class="btn '+(best!==undefined && best>=Math.ceil((dr.count||10)*0.7)?'green':'')+'" data-k="'+k+'">'+dr.label+(best!==undefined?'  (أفضل: '+best+'/'+(dr.count||10)+')':'')+'</button>';
   });
   app.innerHTML = h;
+  Array.prototype.forEach.call(app.querySelectorAll('.demo'), function(el){ var a = Abacus(el, +el.dataset.n, {interactive:false, showDigits:true, vh:0.3}); a.set(+el.dataset.v); });
   document.getElementById('back').onclick = home;
   Array.prototype.forEach.call(app.querySelectorAll('[data-k]'), function(el){ el.onclick = function(){ drill(i, +el.dataset.k); }; });
   window.scrollTo(0,0);
@@ -406,7 +409,7 @@ function drill(di, k){
   var d = DAYS[di], dr = d.drills[k], total = dr.count || 10;
   var qi = 0, score = 0, attempts = 0, q = null, stage = 0, typed = '', t0 = Date.now(), locked = false;
   function top(){
-    return '<div class="top"><button class="btn sec small" id="back">رجوع ›</button><b id="pg"></b><b id="tm"></b></div><div class="bar2"><i id="pbar"></i></div>';
+    return '<div class="top"><button class="btn sec small" id="back">رجوع ›</button><b id="pg" style="font-size:26px"></b><b id="tm" style="font-size:24px"></b></div><div class="bar2"><i id="pbar"></i></div>';
   }
   function next(){
     if (qi >= total) return finish();
@@ -450,7 +453,7 @@ function drill(di, k){
     if (q.type==='set'){
       h += '<div class="q">'+q.ans+'</div><div class="stage" id="st">اضبط هذا الرقم على السوروبان</div>';
     } else if (q.type==='read'){
-      h += '<div class="stage">ما هو الرقم؟ <span class="hw">اقرأ من اليسار: العلوية = 5 + كل سفلية تلمس العارضة = 1</span></div>';
+      h += '<div class="stage">ما هو الرقم؟ <span class="hw">العلوية = 5 · كل سفلية = 1</span></div>';
     } else if (q.type==='flash'){
       h += '<div class="stage" id="st">انظر جيدا… سيختفي بعد 3 ثوان</div>';
     } else {
@@ -474,7 +477,7 @@ function drill(di, k){
     if (dr.timed){ var tm = document.getElementById('tm'); var upd = function(){ var s = Math.round((Date.now()-t0)/1000); tm.textContent = '⏱ '+Math.floor(s/60)+':'+('0'+(s%60)).slice(-2); }; upd(); if (timerId) clearInterval(timerId); timerId = setInterval(upd, 1000); }
     var abaHost = document.getElementById('aba'), v = document.getElementById('v');
     if (q.type==='read' || q.type==='flash'){
-      currentAba = Abacus(abaHost, rods, {interactive:false, vh:0.24});
+      currentAba = Abacus(abaHost, rods, {interactive:false, vh:0.22, min:0.8});
       currentAba.set(q.ans);
       if (q.type==='flash'){
         var cover = document.createElement('div'); cover.className = 'hide'; cover.textContent = '؟'; cover.style.display = 'none';
