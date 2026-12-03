@@ -44,6 +44,17 @@ td,th{border:1px solid #d9c9a8;padding:8px 2px}
 .bead.h{background:linear-gradient(#ffe9a0,#f0c040 55%,#c99a1a)}
 .bead.on{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.35)}
 .ro .bead{cursor:default}
+.rod.act{background:rgba(255,200,0,.55);box-shadow:inset 0 0 0 3px #e0a800}
+.opbar{position:sticky;top:0;z-index:20;background:#fff;border-radius:0 0 16px 16px;box-shadow:0 4px 10px rgba(0,0,0,.18);padding:6px 8px;margin:0 -4px}
+.opbar .q{font-size:42px;margin:0}
+.cols{display:flex;direction:ltr;gap:6px;justify-content:center;margin:4px 0}
+.col{flex:1;max-width:120px;border-radius:12px;background:#eee;color:#777;text-align:center;padding:4px 2px;border:3px solid transparent}
+.col b{display:block;font-size:34px;line-height:1.1}
+.col small{font-size:16px;display:block}
+.col.done{background:#d4f5de;color:#14532d;border-color:#2e8b57}
+.col.cur{background:#ffe27a;color:#3b2a14;border-color:#e0a800;transform:scale(1.06)}
+.nowv{text-align:center;font-size:24px;font-weight:800;direction:ltr}
+.say{text-align:center;font-size:20px;color:#14532d;font-weight:700;min-height:26px}
 .bead.next{outline:5px solid #2e8b57;outline-offset:1px;animation:pl .7s infinite alternate}
 @keyframes pl{from{box-shadow:0 0 0 0 rgba(46,139,87,.9)}to{box-shadow:0 0 0 12px rgba(46,139,87,0)}}
 .guide{background:#e8f6ee;border:2px solid #2e8b57;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:22px}
@@ -94,7 +105,7 @@ function Abacus(host, n, opts){
     }
     var d = document.createElement('div'); d.className = 'dig'; rod.appendChild(d); digs.push(d);
     inner.appendChild(rod);
-    rods.push({hb:hb, eb:eb});
+    rods.push({hb:hb, eb:eb, el:rod});
   }
   frame.appendChild(inner); host.appendChild(frame);
   function render(){
@@ -132,9 +143,12 @@ function Abacus(host, n, opts){
     set: setValue,
     tap: tapBead,
     digits: function(on){ showDigits = on; render(); },
-    hl: function(i,key){
+    hl: function(i,key,noBead){
       var old = inner.querySelector('.next'); if (old) old.classList.remove('next');
+      for (var z=0;z<rods.length;z++) rods[z].el.classList.remove('act');
       if (i===null || i===undefined) return;
+      rods[i].el.classList.add('act');
+      if (noBead) return;
       var el = key==='h' ? rods[i].hb : rods[i].eb[key-1];
       if (el) el.classList.add('next');
     },
@@ -219,7 +233,7 @@ function emit(sim,p,key,text,delta){
   if (p>=sim.n) return;
   sim.d[p]+=delta;
   if (sim.note){ text='('+sim.note+') '+text; sim.note=''; }
-  sim.taps.push({p:p,key:key,text:COLN[p]+': '+text,after:simVal(sim)});
+  sim.taps.push({p:p,src:(sim.src===undefined?p:sim.src),key:key,text:COLN[p]+': '+text,after:simVal(sim)});
 }
 function pRaise(sim,p,n){ var e=sim.d[p]%5; emit(sim,p,e+n,'ارفع '+(n===1?'خرزة سفلية واحدة':n+' خرزات سفلية')+' نحو العارضة بالإبهام (+'+n+')',n); }
 function pLower(sim,p,n){ var e=sim.d[p]%5; emit(sim,p,e-n+1,'أنزل '+(n===1?'خرزة سفلية واحدة':n+' خرزات سفلية')+' بعيدا عن العارضة بالسبابة (−'+n+')',-n); }
@@ -263,7 +277,7 @@ function planSet(cur,target,n){
 }
 function planOp(a,op,b,n){
   var sim=mkSim(a,n), len=String(b).length;
-  for (var p=len-1;p>=0;p--){ var d=dgt(b,p); if (!d) continue; if (op==='+') addDigit(sim,p,d); else subDigit(sim,p,d); }
+  for (var p=len-1;p>=0;p--){ var d=dgt(b,p); if (!d) continue; sim.src=p; if (op==='+') addDigit(sim,p,d); else subDigit(sim,p,d); }
   return sim.taps;
 }
 
@@ -457,9 +471,9 @@ function drill(di, k){
     } else if (q.type==='flash'){
       h += '<div class="stage" id="st">انظر جيدا… سيختفي بعد 3 ثوان</div>';
     } else {
-      h += '<div class="q">'+q.a+' '+(q.op==='+'?'+':'−')+' '+q.b+'</div><div class="stage" id="st"></div>';
+      h += '<div class="opbar" id="opbar"><div class="q">'+q.a+' '+(q.op==='+'?'+':'−')+' '+q.b+'</div><div class="cols" id="cols"></div><div class="nowv" id="nowv"></div><div class="say" id="say"></div></div><div class="stage" id="st"></div>';
     }
-    h += '<div class="val" id="v"'+((q.type==='read'||q.type==='flash')?' style="display:none"':'')+'></div><div id="aba" style="position:relative"></div><div class="fb" id="fb"></div>';
+    h += '<div class="val" id="v"'+((q.type==='read'||q.type==='flash'||q.type==='op')?' style="display:none"':'')+'></div><div id="aba" style="position:relative"></div><div class="fb" id="fb"></div>';
     if (q.type==='read' || q.type==='flash'){
       h += '<div class="inp" id="inp">&nbsp;</div><div class="pad">';
       [1,2,3,4,5,6,7,8,9,'⌫',0,'✘'].forEach(function(x){ h += '<button data-p="'+x+'">'+x+'</button>'; });
@@ -468,6 +482,7 @@ function drill(di, k){
       h += '<div class="guide" id="guide"><div class="gn" id="gn"></div><details id="gd"><summary>كل الخطوات المتبقية</summary><ol id="gl"></ol></details></div>'+
            '<div class="row"><button class="btn sec" id="rs">إعادة</button><button class="btn sec" id="undo">↩ تراجع</button><button class="btn sec" id="skip">تخطَّ</button></div>'+
            '<label class="tg"><input type="checkbox" id="sd" '+(showVal?'checked':'')+'> أظهر رقم كل عمود</label>'+
+           (q.type==='op'?'<label class="tg"><input type="checkbox" id="sv" '+(store._say?'checked':'')+'> 🔊 اقرأ كل عمود بصوت</label>':'')+
            '<label class="tg"><input type="checkbox" id="sg" '+(store._guide===false?'':'checked')+'> إرشاد الحركات (الخرزة التالية)</label>';
     }
     app.innerHTML = h;
@@ -510,6 +525,32 @@ function drill(di, k){
         var st = document.getElementById('st');
         if (q.type==='op') st.textContent = stage===0 ? 'الخطوة 1: ضع الرقم '+q.a : 'الخطوة 2: '+(q.op==='+'?'أضف ':'اطرح ')+q.b;
       }
+      var lastDone = 0;
+      function speak(t){ try{ if (!store._say || !window.speechSynthesis) return; var u = new SpeechSynthesisUtterance(t); u.lang = 'ar'; speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} }
+      function renderBar(x, j){
+        if (q.type!=='op') return;
+        var bl = String(q.b).length, cols = document.getElementById('cols'), html = '', doneN = 0, curSet = false, lastDonePb = null;
+        var taps = (stage===1 && opPlan) ? opPlan.taps : [];
+        for (var p=bl-1;p>=0;p--){
+          var d = dgt(q.b,p), cls = 'col';
+          if (stage===1){
+            var idxs = []; taps.forEach(function(t,k){ if (t.src===p) idxs.push(k); });
+            var isDone = d===0 || (idxs.length && Math.max.apply(null,idxs) < j) || x===q.ans;
+            if (isDone){ cls += ' done'; if (d>0){ doneN++; lastDonePb = p; } }
+            else if (!curSet){ cls += ' cur'; curSet = true; }
+          }
+          html += '<div class="'+cls+'"><b>'+(d>0 && cls.indexOf('done')>=0?'✓ ':'')+(q.op==='+'?'+':'−')+d+'</b><small>'+COLN[p]+'</small></div>';
+        }
+        cols.innerHTML = html;
+        document.getElementById('nowv').textContent = 'القيمة الآن: '+x;
+        var say = document.getElementById('say');
+        if (doneN > lastDone && lastDonePb !== null){
+          var tx = 'تم '+COLN[lastDonePb]+': '+(q.op==='+'?'أضفت ':'طرحت ')+dgt(q.b,lastDonePb)+'. القيمة الآن '+x;
+          say.textContent = '🗣 قل بصوت عال: '+tx; speak(tx);
+        }
+        if (doneN < lastDone) say.textContent = '';
+        lastDone = doneN;
+      }
       function showGuide(plan, idx, dev){
         var g = document.getElementById('guide'), gn = document.getElementById('gn'), gl = document.getElementById('gl');
         g.style.display = guideOn ? '' : 'none';
@@ -520,7 +561,7 @@ function drill(di, k){
         var t = plan[idx];
         gn.textContent = (idx+1)+'/'+plan.length+'  '+t.text;
         for (var k=idx;k<plan.length;k++){ var li = document.createElement('li'); li.textContent = plan[k].text.replace(/^[^:]*: /,function(m){return m;}); if (k===idx) li.className = 'cur'; gl.appendChild(li); }
-        if (guideOn) aba.hl(nr-1-t.p, t.key);
+        aba.hl(nr-1-t.p, t.key, !guideOn);
       }
       function refresh(x){
         v.textContent = x;
@@ -530,14 +571,14 @@ function drill(di, k){
           if (x===q.ans) { success(); return; }
           var pl = planSet(x,q.ans,nr); showGuide(pl,0,false);
         } else if (stage===0){
-          if (x===q.a){ stage = 1; setStage(); opPlan = {start:q.a, taps:planOp(q.a,q.op,q.b,nr)}; fb('✔ جيد. الآن '+(q.op==='+'?'أضف ':'اطرح ')+q.b, true); showGuide(opPlan.taps,0,false); return; }
-          showGuide(planSet(x,q.a,nr),0,false);
+          if (x===q.a){ stage = 1; setStage(); opPlan = {start:q.a, taps:planOp(q.a,q.op,q.b,nr)}; fb('✔ جيد. الآن '+(q.op==='+'?'أضف ':'اطرح ')+q.b, true); lastDone = 0; document.getElementById('say').textContent=''; showGuide(opPlan.taps,0,false); renderBar(x,-1); return; }
+          showGuide(planSet(x,q.a,nr),0,false); renderBar(x,-1);
         } else {
-          if (x===q.ans){ success(); return; }
+          if (x===q.ans){ renderBar(x,9999); aba.hl(null); success(); return; }
           var vals = [opPlan.start].concat(opPlan.taps.map(function(t){return t.after;}));
           var j = vals.lastIndexOf(x);
-          if (j<0){ showGuide(opPlan.taps,0,true); fb('✘ حركة غير صحيحة', false); }
-          else showGuide(opPlan.taps,j,false);
+          if (j<0){ showGuide(opPlan.taps,0,true); fb('✘ حركة غير صحيحة', false); renderBar(x,-1); }
+          else { showGuide(opPlan.taps,j,false); renderBar(x,j); }
         }
       }
       function onChange(x){ hist.push(x); refresh(x); }
@@ -546,6 +587,7 @@ function drill(di, k){
       document.getElementById('undo').onclick = function(){ if (locked || hist.length<2) return; hist.pop(); var pv = hist[hist.length-1]; aba.set(pv); var f=document.getElementById('fb'); f.textContent=''; refresh(pv); };
       document.getElementById('skip').onclick = function(){ if (locked) return; attempts = 9; wrongReveal(); };
       document.getElementById('sd').onchange = function(ev){ showVal = ev.target.checked; store._showVal = showVal; save(); aba.digits(showVal); };
+      if (q.type==='op') document.getElementById('sv').onchange = function(ev){ store._say = ev.target.checked; save(); if (store._say) speak('جاهز'); };
       document.getElementById('sg').onchange = function(ev){ guideOn = ev.target.checked; store._guide = guideOn; save(); refresh(aba.value()); };
     }
   }
